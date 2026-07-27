@@ -46,16 +46,7 @@ Use CPU execution on macOS.
 
 ## Run the demonstration
 
-Open and run `notebooks/jumplvm_simulation_demo.ipynb`, or execute it from the
-command line:
-
-```bash
-jupyter nbconvert \
-  --to notebook \
-  --execute notebooks/jumplvm_simulation_demo.ipynb \
-  --output jumplvm_simulation_demo.executed.ipynb \
-  --ExecutePreprocessor.timeout=3600
-```
+Open and run `notebooks/jumplvm_simulation_demo.ipynb`.
 
 The notebook simulates 50 neurons over 10,000 time bins and 100 latent bins. It
 fits:
