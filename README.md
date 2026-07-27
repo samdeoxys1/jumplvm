@@ -64,10 +64,8 @@ fits:
 - a no-jump fit with movement variance 30;
 - JumpLVM on an independently generated continuous-only dataset.
 
-To compare with the known simulated latent, fitted latent bins are permuted after
-fitting. The notebook shows tuning after permutation and after one M-step with
-the posterior held fixed. For the continuous-only control, cleanup precedes the
-display permutation and does not use ground truth.
+The notebook plots the simulated and fitted latent trajectories, dynamics, and
+tuning curves, together with PCA and UMAP embeddings.
 
 ## Data
 
