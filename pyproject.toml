@@ -42,7 +42,7 @@ demo = [
 ]
 
 [project.urls]
-Repository = "https://github.com/samdeoxys1/JumpLVM"
+Repository = "https://github.com/samdeoxys1/jumplvm"
 
 [tool.setuptools.packages.find]
 where = ["."]

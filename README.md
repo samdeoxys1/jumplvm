@@ -11,13 +11,15 @@ manuscript Figure 1 and Figure S1.
 Python 3.10 or newer is required. A CPU is sufficient for the demonstration.
 
 ```bash
-git clone https://github.com/samdeoxys1/JumpLVM.git
-cd JumpLVM
+git clone https://github.com/samdeoxys1/jumplvm.git
+cd jumplvm
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install ".[demo]"
 ```
+
+Allow approximately 5 minutes for installation.
 
 ### Linux NVIDIA GPU
 
@@ -44,23 +46,13 @@ for current driver and hardware requirements.
 
 Use CPU execution on macOS.
 
-## Run the demonstration
+## Demonstration on simulated data
 
-Open and run `notebooks/jumplvm_simulation_demo.ipynb`.
-
-The notebook simulates 50 neurons over 10,000 time bins and 100 latent bins. It
-fits:
-
-- JumpLVM and an LVM without jump dynamics on the same jump-generated data;
-- a no-jump fit with movement variance 30;
-- JumpLVM on an independently generated continuous-only dataset.
-
-The notebook plots the simulated and fitted latent trajectories, dynamics, and
-tuning curves, together with PCA and UMAP embeddings.
-
-## Data
-
-No external dataset is required. The notebook simulates both datasets in memory.
+The demonstration of fitting simulated data is in
+[`notebooks/jumplvm_simulation_demo.ipynb`](notebooks/jumplvm_simulation_demo.ipynb).
+On the validated CPU environment below, the complete notebook took approximately
+12 minutes. A JumpLVM fit on one of the simulated datasets took approximately
+5 minutes.
 
 ## Validated environment
 
@@ -71,9 +63,6 @@ with:
 - JAX 0.4.28 and JAXLIB 0.4.28.dev20240710;
 - JAXopt 0.8.2 and Optax 0.2.2;
 - NumPy 1.26.4 and UMAP-learn 0.5.7.
-
-The CPU run took approximately 12 minutes. Runtime depends on the available CPU
-or GPU.
 
 ## License
 
