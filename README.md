@@ -6,13 +6,9 @@ are continuous or fragmented (a jump). The repository contains the model source
 and a tutorial that reproduces the simulation workflow used for
 manuscript Figure 1 and Figure S1.
 
-This reviewer repository contains the core implementation together with
-documented post-fit helpers, tests, and the simulation tutorial.
-
 ## Installation
 
-Python 3.10 or newer is required. The tutorial was validated with
-Python 3.12. A CPU is sufficient for the demonstration.
+Python 3.10 or newer is required. A CPU is sufficient for the demonstration.
 
 ```bash
 git clone https://github.com/samdeoxys1/JumpLVM.git
@@ -23,14 +19,9 @@ python -m pip install --upgrade pip
 python -m pip install ".[demo]"
 ```
 
-The package places a lower bound, but no exact or upper pin, on JAX. This lets
-`pip` select a current CPU wheel for the host platform. Versions used to execute
-the notebook are reported below.
-
 ### Linux NVIDIA GPU
 
-JAX provides CUDA-enabled wheels for Linux. In a fresh environment, install the
-package and the appropriate JAX CUDA extra in one transaction:
+To use CUDA on Linux, install the package with the appropriate JAX CUDA extra:
 
 ```bash
 # CUDA 13; requires a sufficiently recent NVIDIA driver
@@ -47,14 +38,11 @@ python -c "import jax; print(jax.__version__); print(jax.devices())"
 ```
 
 See the official [JAX installation guide](https://docs.jax.dev/en/latest/installation.html)
-for current driver and hardware requirements. CUDA execution has not been tested
-as part of this reviewer release.
+for current driver and hardware requirements.
 
 ### Apple GPU
 
-Use CPU execution on macOS. Apple's `jax-metal` plugin is experimental and is
-not a package dependency. The demo does not require Metal, and this release does
-not claim Apple-GPU compatibility.
+Use CPU execution on macOS.
 
 ## Run the demonstration
 
@@ -69,29 +57,21 @@ jupyter nbconvert \
   --ExecutePreprocessor.timeout=3600
 ```
 
-The notebook generates all data internally. It uses the simulation settings for
-Figures 1 and S1 (50 neurons, 10,000 time bins, and 100 latent bins), uses
-distinct seeds for data generation and model initialization, and fits
-four predetermined models without hyperparameter selection:
+The notebook simulates 50 neurons over 10,000 time bins and 100 latent bins. It
+fits:
 
 - JumpLVM and an LVM without jump dynamics on the same jump-generated data;
 - a no-jump fit with movement variance 30;
 - JumpLVM on an independently generated continuous-only dataset.
 
-PCA and UMAP are visualization baselines, not dynamical models. The
-notebook also demonstrates the simulation-only post-fit latent-bin permutation
-used to compare a fitted coordinate with known ground truth. The permutation is
-not part of fitting or model selection. For each displayed fit, the notebook
-shows tuning immediately after relabeling and after one M-step with the posterior
-held fixed. The latent and dynamics are not decoded again after relabeling. For
-the continuous-only control, a truth-blind cleanup constructs a transition from
-the raw fitted posterior and population tuning, then re-decodes once in the
-original fitted coordinates.
+To compare with the known simulated latent, fitted latent bins are permuted after
+fitting. The notebook shows tuning after permutation and after one M-step with
+the posterior held fixed. For the continuous-only control, cleanup precedes the
+display permutation and does not use ground truth.
 
 ## Data
 
-No external dataset is required. The notebook simulates both datasets in
-memory. The repository therefore contains no manuscript data or animal data.
+No external dataset is required. The notebook simulates both datasets in memory.
 
 ## Validated environment
 
@@ -103,9 +83,8 @@ with:
 - JAXopt 0.8.2 and Optax 0.2.2;
 - NumPy 1.26.4 and UMAP-learn 0.5.7.
 
-The CPU run took approximately 12 minutes and produced all seven Figure 1/Figure
-S1 outputs without errors or warnings. Runtime will depend on the CPU or GPU
-available. Windows and Apple Metal have not been tested.
+The CPU run took approximately 12 minutes. Runtime depends on the available CPU
+or GPU.
 
 ## License
 
