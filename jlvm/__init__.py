@@ -20,9 +20,19 @@ from jlvm.supervised_analysis.xarray_wrappers import (
     latent_time_series_to_xr,
     supervised_tuning_views,
 )
-import jlvm.experimental.iterative_supervised_kde as iterative_supervised_kde
+from jlvm.analysis_helper import (
+    align_latent_bins_to_truth,
+    refit_tuning_with_fixed_posterior,
+)
 
-fit_decode_iterative_supervised_kde = iterative_supervised_kde.fit_decode_iterative_supervised_kde
-
-# Import modules to enable pmg.core, pmg.utils access
-from . import core,core_2d,test,utils,model_selection_helper,experimental,plot_helper,analysis_helper,distance_analysis
+# Common modules remain available as attributes of the package. Optional
+# analysis modules can still be imported explicitly without slowing or
+# broadening the default public API.
+from . import (
+    analysis_helper,
+    core,
+    core_2d,
+    distance_analysis,
+    plot_helper,
+    utils,
+)

@@ -7,6 +7,193 @@ import pandas as pd
 import scipy.stats
 import tqdm
 import scipy.ndimage
+from scipy.optimize import linear_sum_assignment
+
+
+def _as_numpy(value):
+    """Return an ndarray from NumPy/JAX or a pynapple object."""
+    if hasattr(value, "d"):
+        value = value.d
+    return np.asarray(value)
+
+
+def align_latent_bins_to_truth(
+    posterior_latent,
+    latent_true,
+    tuning=None,
+):
+    """Align fitted latent bins to known simulation bins for visualization.
+
+    The overlap between true bin ``i`` and fitted bin ``j`` is the fitted
+    posterior mass assigned to ``j``, summed over all times whose true latent
+    is ``i``. A one-to-one assignment then maximizes total overlap.
+
+    This is an oracle post-fit visualization helper for simulations with known
+    ground truth. It is not part of model fitting or model selection.
+
+    Parameters
+    ----------
+    posterior_latent : array-like, shape (n_time, n_latent)
+        Fitted marginal posterior over latent bins.
+    latent_true : array-like, shape (n_time,)
+        Known integer latent-bin index at every time.
+    tuning : array-like, shape (n_latent, ...), optional
+        Fitted tuning curves to reorder with the same mapping.
+
+    Returns
+    -------
+    dict
+        ``overlap`` is indexed by (true bin, fitted bin);
+        ``fit_to_true`` maps each fitted bin to a true bin;
+        ``true_to_fit`` is its inverse;
+        ``posterior_permuted`` and, when provided, ``tuning_permuted`` are
+        indexed in the true latent-bin order.
+    """
+    posterior = _as_numpy(posterior_latent)
+    latent = _as_numpy(latent_true)
+
+    if posterior.ndim != 2:
+        raise ValueError(
+            "posterior_latent must have shape (n_time, n_latent)"
+        )
+    if latent.ndim != 1 or latent.shape[0] != posterior.shape[0]:
+        raise ValueError(
+            "latent_true must be one-dimensional and match posterior time"
+        )
+    if not np.all(np.isfinite(posterior)) or np.any(posterior < 0):
+        raise ValueError("posterior_latent must be finite and nonnegative")
+    if not np.all(np.isfinite(latent)) or not np.all(latent == latent.astype(int)):
+        raise ValueError("latent_true must contain finite integer bin indices")
+
+    n_latent = posterior.shape[1]
+    latent = latent.astype(int)
+    if np.any(latent < 0) or np.any(latent >= n_latent):
+        raise ValueError(
+            f"latent_true indices must lie between 0 and {n_latent - 1}"
+        )
+
+    overlap = np.zeros((n_latent, n_latent), dtype=np.float64)
+    np.add.at(overlap, latent, posterior)
+    true_index, fitted_index = linear_sum_assignment(-overlap)
+
+    fit_to_true = np.empty(n_latent, dtype=int)
+    fit_to_true[fitted_index] = true_index
+    if not np.array_equal(np.sort(fit_to_true), np.arange(n_latent)):
+        raise RuntimeError("latent alignment did not produce a bijection")
+    true_to_fit = np.argsort(fit_to_true)
+
+    result = {
+        "overlap": overlap,
+        "fit_to_true": fit_to_true,
+        "true_to_fit": true_to_fit,
+        "posterior_permuted": posterior[:, true_to_fit],
+    }
+    if tuning is not None:
+        tuning_array = _as_numpy(tuning)
+        if tuning_array.ndim < 1 or tuning_array.shape[0] != n_latent:
+            raise ValueError(
+                "tuning must have n_latent as its first dimension"
+            )
+        result["tuning_permuted"] = tuning_array[true_to_fit]
+    return result
+
+
+def refit_tuning_with_fixed_posterior(
+    model,
+    observations,
+    posterior_latent,
+    hyperparam=None,
+):
+    """Perform one M-step with a fixed post-fit latent posterior.
+
+    The fitted model is not mutated, and no E-step or decoding is performed.
+    Consequently, this helper cannot change the fitted latent posterior or
+    dynamics posterior. It is useful after an oracle permutation makes an
+    otherwise smooth simulated tuning curve appear jagged.
+
+    Parameters
+    ----------
+    model : freshly fitted PoissonGPLVM1D or PoissonGPLVMJump1D
+        Supplies the final parameters, tuning basis, initialized optimizer,
+        and priors. Call this on the in-memory model returned by ``fit_em``;
+        optimizer functions are not retained by older pickles.
+    observations : array-like, shape (n_time, n_neuron)
+        Observed spike counts used in the original fit.
+    posterior_latent : array-like, shape (n_time, n_latent)
+        Fixed posterior, typically after latent-bin permutation.
+    hyperparam : dict, optional
+        M-step hyperparameters. By default, ``param_prior_std`` and
+        ``smoothness_penalty`` are taken from the model. Pass this explicitly
+        when the original fit used nondefault values.
+
+    Returns
+    -------
+    dict
+        The M-step ``params``, resulting ``tuning``, optimizer ``n_iter``, and
+        the complete raw ``m_step_result``.
+    """
+    observations_array = _as_numpy(observations)
+    posterior = _as_numpy(posterior_latent).astype(float, copy=True)
+
+    if observations_array.ndim != 2 or posterior.ndim != 2:
+        raise ValueError(
+            "observations and posterior_latent must both be two-dimensional"
+        )
+    if observations_array.shape[0] != posterior.shape[0]:
+        raise ValueError(
+            "observations and posterior_latent must have matching time"
+        )
+    if posterior.shape[1] != model.n_latent_bin:
+        raise ValueError(
+            "posterior_latent width must equal model.n_latent_bin"
+        )
+    if not np.all(np.isfinite(posterior)) or np.any(posterior < 0):
+        raise ValueError("posterior_latent must be finite and nonnegative")
+
+    row_sum = posterior.sum(axis=1, keepdims=True)
+    if np.any(row_sum <= 0):
+        raise ValueError("every posterior_latent row must have positive mass")
+    posterior /= row_sum
+    log_posterior = np.log(np.maximum(posterior, 1e-30))
+
+    if not callable(getattr(model, "opt_state_init_fun", None)):
+        raise TypeError(
+            "model must be a freshly fitted Poisson GPLVM with an "
+            "initialized optimizer"
+        )
+    if hyperparam is None:
+        hyperparam = {}
+    else:
+        hyperparam = dict(hyperparam)
+    hyperparam.setdefault("param_prior_std", model.param_prior_std)
+    hyperparam.setdefault("smoothness_penalty", model.smoothness_penalty)
+    optimizer_state = model.opt_state_init_fun(model.params)
+    m_step_result = model.m_step(
+        model.params,
+        observations_array,
+        log_posterior,
+        model.tuning_basis,
+        hyperparam,
+        opt_state_curr=optimizer_state,
+    )
+    tuning = _as_numpy(
+        model.get_tuning(
+            m_step_result["params"],
+            hyperparam,
+            model.tuning_basis,
+        )
+    )
+    if "n_iter" not in m_step_result:
+        raise TypeError(
+            "model.m_step must return n_iter; this helper supports the "
+            "Poisson GPLVM M-step"
+        )
+    return {
+        "params": m_step_result["params"],
+        "tuning": tuning,
+        "n_iter": int(m_step_result["n_iter"]),
+        "m_step_result": m_step_result,
+    }
 
 def get_posterior_weighted_average(feature,posterior):
     '''
