@@ -2,7 +2,7 @@
 
 JumpLVM is a JAX implementation of a Gaussian-process latent-variable model that
 jointly infers a low-dimensional neural population state and whether its dynamics
-are continuous or fragmented (a jump). The repository contains the model source
+are continuous or fragmented (jumps). The repository contains the model source
 and a tutorial that reproduces the simulation workflow used for
 manuscript Figure 1 and Figure S1.
 
