@@ -16,7 +16,7 @@ cd jumplvm
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install ".[demo]"
+python -m pip install .
 ```
 
 Allow approximately 5 minutes for installation.
@@ -27,10 +27,10 @@ To use CUDA on Linux, install the package with the appropriate JAX CUDA extra:
 
 ```bash
 # CUDA 13; requires a sufficiently recent NVIDIA driver
-python -m pip install ".[demo]" "jax[cuda13]"
+python -m pip install . "jax[cuda13]"
 
 # Or, for older supported drivers:
-python -m pip install ".[demo]" "jax[cuda12]"
+python -m pip install . "jax[cuda12]"
 ```
 
 Verify the JAX version and available devices:
@@ -41,10 +41,6 @@ python -c "import jax; print(jax.__version__); print(jax.devices())"
 
 See the official [JAX installation guide](https://docs.jax.dev/en/latest/installation.html)
 for current driver and hardware requirements.
-
-### Apple GPU
-
-Use CPU execution on macOS.
 
 ## Demonstration on simulated data
 
