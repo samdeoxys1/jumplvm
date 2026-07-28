@@ -50,19 +50,10 @@ Use CPU execution on macOS.
 
 The demonstration of fitting simulated data is in
 [`notebooks/jumplvm_simulation_demo.ipynb`](notebooks/jumplvm_simulation_demo.ipynb).
-On the validated CPU environment below, the complete notebook took approximately
-12 minutes. A JumpLVM fit on one of the simulated datasets took approximately
-5 minutes.
-
-## Validated environment
-
-The notebook was executed on July 27, 2026, on the CPU of a Linux cluster node
-with:
-
-- Python 3.12.5;
-- JAX 0.4.28 and JAXLIB 0.4.28.dev20240710;
-- JAXopt 0.8.2 and Optax 0.2.2;
-- NumPy 1.26.4 and UMAP-learn 0.5.7.
+The complete notebook took approximately 12 minutes on CPU. For one
+figure-scale simulated dataset (50 neurons and 10,000 time bins), simulation,
+a 20-iteration JumpLVM fit, and post-fit processing took 14.4 seconds on an
+NVIDIA A100-SXM4-80GB GPU; the model fit itself took 9.4 seconds.
 
 ## License
 
