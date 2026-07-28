@@ -53,7 +53,7 @@ The demonstration of fitting simulated data is in
 The complete notebook took approximately 12 minutes on CPU. For one
 figure-scale simulated dataset (50 neurons and 10,000 time bins), simulation,
 a 20-iteration JumpLVM fit, and post-fit processing took 14.4 seconds on an
-NVIDIA A100-SXM4-80GB GPU; the model fit itself took 9.4 seconds.
+NVIDIA A100 GPU; the model fit itself took 9.4 seconds.
 
 ## License
 
