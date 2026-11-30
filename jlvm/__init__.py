@@ -1,6 +1,6 @@
 """JumpLVM: latent-variable models with continuous and fragmented dynamics."""
 
-__version__ = "0.1.0" 
+__version__ = "0.2.0"
 
 # Import specific classes for convenience
 from jlvm.core import (
